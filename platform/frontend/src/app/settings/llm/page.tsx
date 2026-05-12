@@ -12,6 +12,7 @@ import {
   SettingsSectionStack,
 } from "@/components/settings/settings-block";
 import { CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { MultiSelect } from "@/components/ui/multi-select";
 import {
   Select,
@@ -54,6 +55,11 @@ const COMPRESSION_MODE_LABELS: Record<CompressionMode, string> = {
   team: "Team level",
 };
 
+function formatNumericInput(value: string) {
+  if (!value) return "";
+  return Number(value).toLocaleString("en-US");
+}
+
 export default function LlmSettingsPage() {
   const { data: organization, isPending: isOrganizationPending } =
     useOrganization();
@@ -64,6 +70,9 @@ export default function LlmSettingsPage() {
     useState<CompressionMode>("disabled");
   const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([]);
   const [cleanupInterval, setCleanupInterval] =
+    useState<LimitCleanupInterval>("1h");
+  const [defaultUserLimitValue, setDefaultUserLimitValue] = useState("");
+  const [defaultUserLimitCleanupInterval, setDefaultUserLimitCleanupInterval] =
     useState<LimitCleanupInterval>("1h");
   const toonDocsUrl = getFrontendDocsUrl(
     "platform-costs-and-limits",
@@ -89,6 +98,16 @@ export default function LlmSettingsPage() {
     setCleanupInterval(
       (organization.limitCleanupInterval as LimitCleanupInterval) || "1h",
     );
+    setDefaultUserLimitValue(
+      organization.defaultUserLimitValue
+        ? String(organization.defaultUserLimitValue)
+        : "",
+    );
+    setDefaultUserLimitCleanupInterval(
+      (organization.defaultUserLimitCleanupInterval as LimitCleanupInterval) ||
+        (organization.limitCleanupInterval as LimitCleanupInterval) ||
+        "1h",
+    );
     const enabledTeams = teams
       .filter((team) => team.convertToolResultsToToon)
       .map((team) => team.id);
@@ -109,6 +128,12 @@ export default function LlmSettingsPage() {
 
   const serverCleanupInterval =
     (organization?.limitCleanupInterval as LimitCleanupInterval) || "1h";
+  const serverDefaultUserLimitValue = organization?.defaultUserLimitValue
+    ? String(organization.defaultUserLimitValue)
+    : "";
+  const serverDefaultUserLimitCleanupInterval =
+    (organization?.defaultUserLimitCleanupInterval as LimitCleanupInterval) ||
+    serverCleanupInterval;
 
   const serverTeamIds = loadedTeams
     .filter((team) => team.convertToolResultsToToon)
@@ -122,10 +147,14 @@ export default function LlmSettingsPage() {
         JSON.stringify(serverTeamIds));
 
   const hasCleanupChanges = cleanupInterval !== serverCleanupInterval;
+  const hasDefaultUserLimitChanges =
+    defaultUserLimitValue !== serverDefaultUserLimitValue ||
+    defaultUserLimitCleanupInterval !== serverDefaultUserLimitCleanupInterval;
 
   const isInitialLoading = isOrganizationPending || areTeamsPending;
   const hasChanges =
-    !isInitialLoading && (hasCompressionChanges || hasCleanupChanges);
+    !isInitialLoading &&
+    (hasCompressionChanges || hasCleanupChanges || hasDefaultUserLimitChanges);
 
   const handleSave = async () => {
     const mutations: Promise<unknown>[] = [];
@@ -183,6 +212,18 @@ export default function LlmSettingsPage() {
       );
     }
 
+    if (hasDefaultUserLimitChanges) {
+      mutations.push(
+        updateLlmSettingsMutation.mutateAsync({
+          defaultUserLimitValue: defaultUserLimitValue
+            ? Number(defaultUserLimitValue)
+            : null,
+          defaultUserLimitModel: null,
+          defaultUserLimitCleanupInterval,
+        }),
+      );
+    }
+
     const results = await Promise.allSettled(mutations);
     const failures = results.filter((r) => r.status === "rejected");
     if (failures.length > 0 && failures.length < results.length) {
@@ -195,6 +236,8 @@ export default function LlmSettingsPage() {
   const handleCancel = () => {
     setCompressionMode(serverCompressionMode);
     setCleanupInterval(serverCleanupInterval);
+    setDefaultUserLimitValue(serverDefaultUserLimitValue);
+    setDefaultUserLimitCleanupInterval(serverDefaultUserLimitCleanupInterval);
     setSelectedTeamIds(
       loadedTeams
         .filter((team) => team.convertToolResultsToToon)
@@ -281,7 +324,7 @@ export default function LlmSettingsPage() {
       </SettingsBlock>
       <SettingsBlock
         title="Limit auto-cleanup interval"
-        description="How often expired or exceeded usage limits are automatically reset."
+        description="Default reset schedule pre-selected when admins create a limit."
         control={
           <WithPermissions
             permissions={{ llmSettings: ["update"] }}
@@ -308,6 +351,58 @@ export default function LlmSettingsPage() {
                   )}
                 </SelectContent>
               </Select>
+            )}
+          </WithPermissions>
+        }
+      />
+      <SettingsBlock
+        title="Default user limit"
+        description="Token-cost limit applied to every existing and new user."
+        control={
+          <WithPermissions
+            permissions={{ llmSettings: ["update"] }}
+            noPermissionHandle="tooltip"
+          >
+            {({ hasPermission }) => (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  aria-label="Default user limit"
+                  className="w-48"
+                  value={formatNumericInput(defaultUserLimitValue)}
+                  onChange={(event) =>
+                    setDefaultUserLimitValue(
+                      event.target.value.replace(/[^0-9]/g, ""),
+                    )
+                  }
+                  placeholder="No limit"
+                  inputMode="numeric"
+                  disabled={
+                    updateLlmSettingsMutation.isPending || !hasPermission
+                  }
+                />
+                <Select
+                  value={defaultUserLimitCleanupInterval}
+                  onValueChange={(value: LimitCleanupInterval) =>
+                    setDefaultUserLimitCleanupInterval(value)
+                  }
+                  disabled={
+                    updateLlmSettingsMutation.isPending || !hasPermission
+                  }
+                >
+                  <SelectTrigger className="w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(CLEANUP_INTERVAL_LABELS).map(
+                      ([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ),
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
             )}
           </WithPermissions>
         }

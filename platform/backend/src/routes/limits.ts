@@ -1,7 +1,7 @@
 import { RouteId } from "@shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { LimitModel, OptimizationRuleModel } from "@/models";
+import { LimitModel, OptimizationRuleModel, OrganizationModel } from "@/models";
 import {
   ApiError,
   CreateLimitSchema,
@@ -86,8 +86,14 @@ const limitsRoutes: FastifyPluginAsyncZod = async (fastify) => {
         response: constructResponseSchema(SelectLimitSchema),
       },
     },
-    async ({ body }, reply) => {
-      return reply.send(await LimitModel.create(body));
+    async ({ body, organizationId }, reply) => {
+      const organization = await OrganizationModel.getById(organizationId);
+      const limit = await LimitModel.create({
+        ...body,
+        cleanupInterval:
+          body.cleanupInterval ?? organization?.limitCleanupInterval ?? "1h",
+      });
+      return reply.send(limit);
     },
   );
 

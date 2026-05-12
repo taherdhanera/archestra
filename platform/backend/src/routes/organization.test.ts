@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type * as originalConfigModule from "@/config";
 import * as embeddingClients from "@/knowledge-base/embedding-clients";
+import LimitModel from "@/models/limit";
 import LlmProviderApiKeyModel from "@/models/llm-provider-api-key";
 import LlmProviderApiKeyModelLinkModel from "@/models/llm-provider-api-key-model";
 import ModelModel from "@/models/model";
@@ -436,6 +437,58 @@ describe("organization routes", () => {
         convertToolResultsToToon: false,
         limitCleanupInterval: "12h",
       });
+    });
+
+    test("syncs generated default user limits", async ({ makeMember }) => {
+      await makeMember(user.id, organizationId, { role: "admin" });
+
+      const response = await app.inject({
+        method: "PATCH",
+        url: "/api/organization/llm-settings",
+        payload: {
+          defaultUserLimitValue: 500,
+          defaultUserLimitModel: ["gpt-4o"],
+          defaultUserLimitCleanupInterval: "12h",
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({
+        defaultUserLimitValue: 500,
+        defaultUserLimitModel: ["gpt-4o"],
+        defaultUserLimitCleanupInterval: "12h",
+      });
+
+      let limits = await LimitModel.findAll(
+        "user",
+        user.id,
+        "token_cost",
+        organizationId,
+      );
+      expect(limits).toHaveLength(1);
+      expect(limits[0]).toMatchObject({
+        limitValue: 500,
+        model: ["gpt-4o"],
+        cleanupInterval: "12h",
+        isDefaultUserLimit: true,
+      });
+
+      const disableResponse = await app.inject({
+        method: "PATCH",
+        url: "/api/organization/llm-settings",
+        payload: {
+          defaultUserLimitValue: null,
+        },
+      });
+
+      expect(disableResponse.statusCode).toBe(200);
+      limits = await LimitModel.findAll(
+        "user",
+        user.id,
+        "token_cost",
+        organizationId,
+      );
+      expect(limits).toHaveLength(0);
     });
   });
 

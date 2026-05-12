@@ -56,6 +56,9 @@ beforeEach(() => {
     compressionScope: "organization",
     convertToolResultsToToon: true,
     limitCleanupInterval: "1h",
+    defaultUserLimitValue: null,
+    defaultUserLimitModel: null,
+    defaultUserLimitCleanupInterval: "1h",
   };
   mockTeams = [];
 });

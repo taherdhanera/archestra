@@ -29,6 +29,8 @@ export const LimitTypeSchema = z.enum([
 ]);
 export type LimitType = z.infer<typeof LimitTypeSchema>;
 
+const LimitCleanupIntervalSchema = z.enum(["1h", "12h", "24h", "1w", "1m"]);
+
 /**
  * Base database schema derived from Drizzle
  */
@@ -36,20 +38,24 @@ export const SelectLimitSchema = createSelectSchema(schema.limitsTable, {
   entityType: LimitEntityTypeSchema,
   limitType: LimitTypeSchema,
   model: z.array(z.string()).nullable().optional(),
+  cleanupInterval: LimitCleanupIntervalSchema,
 });
 export const InsertLimitSchema = createInsertSchema(schema.limitsTable, {
   entityType: LimitEntityTypeSchema,
   limitType: LimitTypeSchema,
   model: z.array(z.string()).nullable().optional(),
+  cleanupInterval: LimitCleanupIntervalSchema,
 });
 export const UpdateLimitSchema = createUpdateSchema(schema.limitsTable, {
   entityType: LimitEntityTypeSchema,
   limitType: LimitTypeSchema,
   model: z.array(z.string()).nullable().optional(),
+  cleanupInterval: LimitCleanupIntervalSchema,
 }).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+  isDefaultUserLimit: true,
 });
 
 /**
@@ -59,45 +65,50 @@ export const CreateLimitSchema = InsertLimitSchema.omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-}).refine(
-  (data) => {
-    // Validation: mcp_server_calls requires mcpServerName and should not have model
-    if (data.limitType === "mcp_server_calls") {
-      if (!data.mcpServerName) {
-        return false;
+  isDefaultUserLimit: true,
+})
+  .extend({
+    cleanupInterval: LimitCleanupIntervalSchema.optional(),
+  })
+  .refine(
+    (data) => {
+      // Validation: mcp_server_calls requires mcpServerName and should not have model
+      if (data.limitType === "mcp_server_calls") {
+        if (!data.mcpServerName) {
+          return false;
+        }
+        if (data.model) {
+          return false;
+        }
       }
-      if (data.model) {
-        return false;
+      // Validation: tool_calls requires both mcpServerName and toolName and should not have model
+      if (data.limitType === "tool_calls") {
+        if (!data.mcpServerName || !data.toolName) {
+          return false;
+        }
+        if (data.model) {
+          return false;
+        }
       }
-    }
-    // Validation: tool_calls requires both mcpServerName and toolName and should not have model
-    if (data.limitType === "tool_calls") {
-      if (!data.mcpServerName || !data.toolName) {
-        return false;
+      // Validation: token_cost should not have mcp or tool specificity
+      if (data.limitType === "token_cost") {
+        if (data.mcpServerName || data.toolName) {
+          return false;
+        }
+        if (
+          !data.model ||
+          !Array.isArray(data.model) ||
+          data.model.length === 0
+        ) {
+          data.model = null;
+        }
       }
-      if (data.model) {
-        return false;
-      }
-    }
-    // Validation: token_cost should not have mcp or tool specificity
-    if (data.limitType === "token_cost") {
-      if (data.mcpServerName || data.toolName) {
-        return false;
-      }
-      if (
-        !data.model ||
-        !Array.isArray(data.model) ||
-        data.model.length === 0
-      ) {
-        data.model = null;
-      }
-    }
-    return true;
-  },
-  {
-    message: "Invalid limit configuration for the specified limit type",
-  },
-);
+      return true;
+    },
+    {
+      message: "Invalid limit configuration for the specified limit type",
+    },
+  );
 
 /**
  * Exported types
@@ -106,6 +117,7 @@ export type Limit = z.infer<typeof SelectLimitSchema>;
 export type InsertLimit = z.infer<typeof InsertLimitSchema>;
 export type CreateLimit = z.infer<typeof CreateLimitSchema>;
 export type UpdateLimit = z.infer<typeof UpdateLimitSchema>;
+export type LimitCleanupInterval = z.infer<typeof LimitCleanupIntervalSchema>;
 
 /**
  * Helper type for limit usage tracking

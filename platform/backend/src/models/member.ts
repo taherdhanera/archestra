@@ -31,6 +31,8 @@ class MemberModel {
       { userId, organizationId, memberId: result[0]?.id },
       "MemberModel.create: completed",
     );
+    const { default: LimitModel } = await import("./limit");
+    await LimitModel.ensureDefaultUserLimitForUser({ organizationId, userId });
     return result;
   }
 
