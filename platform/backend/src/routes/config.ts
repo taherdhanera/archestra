@@ -32,15 +32,22 @@ const configRoutes: FastifyPluginAsyncZod = async (fastify) => {
                 host: z.string(),
               }),
             }),
+            maintenanceMode: z.strictObject({
+              enabled: z.boolean(),
+              message: z.string(),
+            }),
           }),
         },
       },
     },
     async (_request, reply) => {
+      const maintenanceMode = getMaintenanceModeConfig();
+
       return reply.send({
         disableBasicAuth: config.auth.disableBasicAuth,
         disableInvitations: config.auth.disableInvitations,
         analytics: config.analytics,
+        maintenanceMode,
       });
     },
   );
@@ -80,6 +87,10 @@ const configRoutes: FastifyPluginAsyncZod = async (fastify) => {
               ngrokDomain: z.string(),
               virtualKeyDefaultExpirationSeconds: z.number(),
               mcpSandboxDomain: z.string().nullable(),
+              maintenanceMode: z.strictObject({
+                enabled: z.boolean(),
+                message: z.string(),
+              }),
             }),
             providerBaseUrls: z.record(
               SupportedProvidersSchema,
@@ -94,6 +105,7 @@ const configRoutes: FastifyPluginAsyncZod = async (fastify) => {
       const org = await OrganizationModel.getFirst();
       const globalToolPolicy: GlobalToolPolicy =
         org?.globalToolPolicy ?? "permissive";
+      const maintenanceMode = getMaintenanceModeConfig();
 
       return reply.send({
         enterpriseFeatures: {
@@ -119,6 +131,7 @@ const configRoutes: FastifyPluginAsyncZod = async (fastify) => {
           virtualKeyDefaultExpirationSeconds:
             config.llmProxy.virtualKeyDefaultExpirationSeconds,
           mcpSandboxDomain: config.mcpSandbox.domain,
+          maintenanceMode,
         },
         providerBaseUrls: {
           openai: config.llm.openai.baseUrl || null,
@@ -145,6 +158,13 @@ const configRoutes: FastifyPluginAsyncZod = async (fastify) => {
 };
 
 export default configRoutes;
+
+function getMaintenanceModeConfig(): { enabled: boolean; message: string } {
+  return {
+    enabled: config.deployment.maintenanceMessage.length > 0,
+    message: config.deployment.maintenanceMessage,
+  };
+}
 
 /**
  * Get the ngrok domain from env var or from the file written by the

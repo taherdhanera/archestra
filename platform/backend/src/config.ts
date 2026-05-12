@@ -536,6 +536,10 @@ const config = {
   websocket: {
     path: "/ws",
   },
+  deployment: {
+    maintenanceMessage:
+      process.env.ARCHESTRA_DEPLOYMENT_MAINTENANCE_MESSAGE?.trim() || "",
+  },
   mcpGateway: {
     endpoint: "/v1/mcp",
   },

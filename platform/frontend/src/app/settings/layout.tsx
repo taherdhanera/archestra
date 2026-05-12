@@ -44,6 +44,10 @@ const PAGE_CONFIG: Record<string, { title: string; description: string }> = {
     description:
       "Manage organization-wide appearance and authentication settings",
   },
+  "/settings/notifications": {
+    title: "Notifications",
+    description: "Manage deployment-wide announcements shown inside the app.",
+  },
   "/settings/roles": {
     title: "Roles",
     description:

@@ -52,6 +52,7 @@ export * from "./schedule-trigger";
 export * from "./secret";
 export * from "./secrets-manager";
 export * from "./session";
+export * from "./site-notification";
 export * from "./statistics";
 export * from "./task";
 export * from "./team";

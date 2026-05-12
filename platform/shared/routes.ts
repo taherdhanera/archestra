@@ -48,6 +48,13 @@ export const RouteId = {
   GetConfig: "getConfig",
   GetPublicConfig: "getPublicConfig",
 
+  // Site Notification Routes
+  GetActiveSiteNotification: "getActiveSiteNotification",
+  GetSiteNotifications: "getSiteNotifications",
+  CreateSiteNotification: "createSiteNotification",
+  UpdateSiteNotification: "updateSiteNotification",
+  DeleteSiteNotification: "deleteSiteNotification",
+
   // Auth Routes
   GetDefaultCredentialsStatus: "getDefaultCredentialsStatus",
 

@@ -8,6 +8,7 @@ import { ThemeProvider } from "./_parts/theme-provider";
 import "./globals.css";
 import { DEFAULT_APP_DESCRIPTION } from "@shared";
 import { DynamicHead } from "@/components/dynamic-head";
+import { MaintenanceModeGate } from "@/components/maintenance-mode-gate";
 import { OrgThemeLoader } from "@/components/org-theme-loader";
 import { ChatProvider } from "@/lib/chat/global-chat.context";
 import { WebsocketInitializer } from "./_parts/websocket-initializer";
@@ -187,12 +188,14 @@ export default function RootLayout({
                 <PostHogProviderWrapper>
                   <OrgThemeLoader />
                   <DynamicHead />
-                  <WithAuthCheck>
-                    <WebsocketInitializer />
-                    <AppShell>
-                      <WithPagePermissions>{children}</WithPagePermissions>
-                    </AppShell>
-                  </WithAuthCheck>
+                  <MaintenanceModeGate>
+                    <WithAuthCheck>
+                      <WebsocketInitializer />
+                      <AppShell>
+                        <WithPagePermissions>{children}</WithPagePermissions>
+                      </AppShell>
+                    </WithAuthCheck>
+                  </MaintenanceModeGate>
                 </PostHogProviderWrapper>
               </ThemeProvider>
             </ChatProvider>

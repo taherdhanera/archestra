@@ -48,6 +48,10 @@ describe("config routes", () => {
           host: expect.any(String),
         },
       },
+      maintenanceMode: {
+        enabled: expect.any(Boolean),
+        message: expect.any(String),
+      },
     });
   });
 
@@ -78,6 +82,10 @@ describe("config routes", () => {
       isQuickstart: expect.any(Boolean),
       ngrokDomain: expect.any(String),
       virtualKeyDefaultExpirationSeconds: expect.any(Number),
+      maintenanceMode: {
+        enabled: expect.any(Boolean),
+        message: expect.any(String),
+      },
     });
     expect(["permissive", "restrictive"]).toContain(
       payload.features.globalToolPolicy,

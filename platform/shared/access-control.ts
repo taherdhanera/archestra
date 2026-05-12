@@ -64,6 +64,7 @@ export const allAvailableActions: Record<Resource, Action[]> = {
   team: ["read", "create", "update", "delete", "admin"],
   identityProvider: ["read", "create", "update", "delete"],
   secret: ["read", "update"],
+  siteNotification: ["read", "create", "update", "delete"],
   organizationSettings: ["read", "update"],
 
   // UI behavior resources
@@ -117,6 +118,7 @@ export const editorPermissions: Record<Resource, Action[]> = {
   team: ["read"],
   identityProvider: ["read"],
   secret: ["read"],
+  siteNotification: ["read"],
   organizationSettings: ["read", "update"],
 
   // UI behavior resources
@@ -170,6 +172,7 @@ export const memberPermissions: Record<Resource, Action[]> = {
   team: ["read"],
   identityProvider: [],
   secret: [],
+  siteNotification: ["read"],
   organizationSettings: [],
 
   // UI behavior resources
@@ -326,6 +329,10 @@ export const permissionDescriptions: Record<string, string> = {
   "identityProvider:delete": "Remove identity providers",
   "secret:read": "View secrets manager configuration",
   "secret:update": "Modify secrets manager settings and test connectivity",
+  "siteNotification:read": "View deployment-wide site notifications",
+  "siteNotification:create": "Create deployment-wide site notifications",
+  "siteNotification:update": "Modify deployment-wide site notifications",
+  "siteNotification:delete": "Delete deployment-wide site notifications",
   "apiKey:read": "View API keys",
   "apiKey:create": "Create API keys",
   "apiKey:delete": "Delete API keys",
@@ -1047,6 +1054,13 @@ export const requiredEndpointPermissionsMap: Partial<
   // Config endpoint - any authenticated user can access
   [RouteId.GetConfig]: {},
 
+  // Site notifications
+  [RouteId.GetActiveSiteNotification]: { siteNotification: ["read"] },
+  [RouteId.GetSiteNotifications]: { siteNotification: ["read"] },
+  [RouteId.CreateSiteNotification]: { siteNotification: ["create"] },
+  [RouteId.UpdateSiteNotification]: { siteNotification: ["update"] },
+  [RouteId.DeleteSiteNotification]: { siteNotification: ["delete"] },
+
   // MCP Gateway Routes - available to all authenticated users
   [RouteId.McpGatewayGet]: {}, // Server discovery endpoint
   [RouteId.McpGatewayPost]: {}, // JSON-RPC endpoint for resources/read and tools/call
@@ -1111,6 +1125,7 @@ export const requiredPagePermissionsMap: Record<string, Permissions> = {
   "/settings/roles": { ac: ["read"] },
   "/settings/identity-providers": { identityProvider: ["read"] },
   "/settings/secrets": { secret: ["read"] },
+  "/settings/notifications": { siteNotification: ["read"] },
   "/settings/organization": { organizationSettings: ["read"] },
   "/settings/connection": { organizationSettings: ["read"] },
 };

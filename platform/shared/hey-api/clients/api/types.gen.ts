@@ -21986,6 +21986,10 @@ export type GetPublicConfigResponses = {
                 host: string;
             };
         };
+        maintenanceMode: {
+            enabled: boolean;
+            message: string;
+        };
     };
 };
 
@@ -22029,6 +22033,10 @@ export type GetConfigResponses = {
             ngrokDomain: string;
             virtualKeyDefaultExpirationSeconds: number;
             mcpSandboxDomain: string | null;
+            maintenanceMode: {
+                enabled: boolean;
+                message: string;
+            };
         };
         providerBaseUrls: {
             [key: string]: string | null;
@@ -43715,6 +43723,455 @@ export type CheckSecretsConnectivityResponses = {
 };
 
 export type CheckSecretsConnectivityResponse = CheckSecretsConnectivityResponses[keyof CheckSecretsConnectivityResponses];
+
+export type GetActiveSiteNotificationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/site-notifications/active';
+};
+
+export type GetActiveSiteNotificationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            message: string;
+            type: 'api_validation_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            message: string;
+            type: 'api_authentication_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            message: string;
+            type: 'api_authorization_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            message: string;
+            type: 'api_not_found_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            message: string;
+            type: 'api_conflict_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        error: {
+            message: string;
+            type: 'api_internal_server_error';
+            internal_code?: string;
+        };
+    };
+};
+
+export type GetActiveSiteNotificationError = GetActiveSiteNotificationErrors[keyof GetActiveSiteNotificationErrors];
+
+export type GetActiveSiteNotificationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        organizationId: string;
+        messageMarkdown: string;
+        expiresAt: string;
+        createdByUserId: string;
+        createdAt: string;
+        updatedAt: string;
+    } | null;
+};
+
+export type GetActiveSiteNotificationResponse = GetActiveSiteNotificationResponses[keyof GetActiveSiteNotificationResponses];
+
+export type GetSiteNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/site-notifications';
+};
+
+export type GetSiteNotificationsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            message: string;
+            type: 'api_validation_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            message: string;
+            type: 'api_authentication_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            message: string;
+            type: 'api_authorization_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            message: string;
+            type: 'api_not_found_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            message: string;
+            type: 'api_conflict_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        error: {
+            message: string;
+            type: 'api_internal_server_error';
+            internal_code?: string;
+        };
+    };
+};
+
+export type GetSiteNotificationsError = GetSiteNotificationsErrors[keyof GetSiteNotificationsErrors];
+
+export type GetSiteNotificationsResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<{
+        id: string;
+        organizationId: string;
+        messageMarkdown: string;
+        expiresAt: string;
+        createdByUserId: string;
+        createdAt: string;
+        updatedAt: string;
+    }>;
+};
+
+export type GetSiteNotificationsResponse = GetSiteNotificationsResponses[keyof GetSiteNotificationsResponses];
+
+export type CreateSiteNotificationData = {
+    body: {
+        messageMarkdown: string;
+        expiresAt: unknown;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/site-notifications';
+};
+
+export type CreateSiteNotificationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            message: string;
+            type: 'api_validation_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            message: string;
+            type: 'api_authentication_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            message: string;
+            type: 'api_authorization_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            message: string;
+            type: 'api_not_found_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            message: string;
+            type: 'api_conflict_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        error: {
+            message: string;
+            type: 'api_internal_server_error';
+            internal_code?: string;
+        };
+    };
+};
+
+export type CreateSiteNotificationError = CreateSiteNotificationErrors[keyof CreateSiteNotificationErrors];
+
+export type CreateSiteNotificationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        organizationId: string;
+        messageMarkdown: string;
+        expiresAt: string;
+        createdByUserId: string;
+        createdAt: string;
+        updatedAt: string;
+    };
+};
+
+export type CreateSiteNotificationResponse = CreateSiteNotificationResponses[keyof CreateSiteNotificationResponses];
+
+export type DeleteSiteNotificationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/site-notifications/{id}';
+};
+
+export type DeleteSiteNotificationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            message: string;
+            type: 'api_validation_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            message: string;
+            type: 'api_authentication_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            message: string;
+            type: 'api_authorization_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            message: string;
+            type: 'api_not_found_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            message: string;
+            type: 'api_conflict_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        error: {
+            message: string;
+            type: 'api_internal_server_error';
+            internal_code?: string;
+        };
+    };
+};
+
+export type DeleteSiteNotificationError = DeleteSiteNotificationErrors[keyof DeleteSiteNotificationErrors];
+
+export type DeleteSiteNotificationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type DeleteSiteNotificationResponse = DeleteSiteNotificationResponses[keyof DeleteSiteNotificationResponses];
+
+export type UpdateSiteNotificationData = {
+    body: {
+        messageMarkdown?: string;
+        expiresAt?: unknown;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/site-notifications/{id}';
+};
+
+export type UpdateSiteNotificationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        error: {
+            message: string;
+            type: 'api_validation_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        error: {
+            message: string;
+            type: 'api_authentication_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        error: {
+            message: string;
+            type: 'api_authorization_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        error: {
+            message: string;
+            type: 'api_not_found_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        error: {
+            message: string;
+            type: 'api_conflict_error';
+            internal_code?: string;
+        };
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        error: {
+            message: string;
+            type: 'api_internal_server_error';
+            internal_code?: string;
+        };
+    };
+};
+
+export type UpdateSiteNotificationError = UpdateSiteNotificationErrors[keyof UpdateSiteNotificationErrors];
+
+export type UpdateSiteNotificationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        id: string;
+        organizationId: string;
+        messageMarkdown: string;
+        expiresAt: string;
+        createdByUserId: string;
+        createdAt: string;
+        updatedAt: string;
+    };
+};
+
+export type UpdateSiteNotificationResponse = UpdateSiteNotificationResponses[keyof UpdateSiteNotificationResponses];
 
 export type GetTeamStatisticsData = {
     body?: never;
